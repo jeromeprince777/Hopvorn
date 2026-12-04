@@ -1,0 +1,90 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build Windows x64 Release
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install frontend dependencies & build
+        run: |
+          npm ci
+          npm run build
+
+      - name: Set up Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo registry and build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Fetch verified OpenVPN, TAP-Windows6, and WinTun runtime
+        shell: pwsh
+        run: ./scripts/setup.ps1 -SkipMinGW
+
+      - name: Build NSIS installer and desktop executable
+        run: npx tauri build --bundles nsis
+
+      - name: Build CLI executable
+        working-directory: src-tauri
+        run: cargo build --release --bin hopvorn-cli
+
+      - name: Stage release artifacts and SHA-256 checksums
+        shell: pwsh
+        run: |
+          $out = New-Item -ItemType Directory -Force -Path "release-artifacts"
+          $nsis = Get-ChildItem "src-tauri/target/release/bundle/nsis/*-setup.exe" | Select-Object -First 1
+          if (-not $nsis) { throw "NSIS installer not found" }
+          Copy-Item $nsis.FullName (Join-Path $out.FullName "Hopvorn-Setup-win-x64.exe") -Force
+          Copy-Item "src-tauri/target/release/hopvorn.exe" (Join-Path $out.FullName "Hopvorn-win-x64.exe") -Force
+          Copy-Item "src-tauri/target/release/hopvorn-cli.exe" (Join-Path $out.FullName "hopvorn-cli-win-x64.exe") -Force
+
+      - name: Generate CycloneDX SBOM
+        uses: anchore/sbom-action@v0
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: release-artifacts/sbom.json
+
+      - name: Generate SHA256SUMS.txt
+        shell: pwsh
+        run: |
+          $lines = Get-ChildItem "release-artifacts" -File |
+            Where-Object { $_.Name -ne "SHA256SUMS.txt" } |
+            Sort-Object Name |
+            ForEach-Object {
+              $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+              "$hash  $($_.Name)"
+            }
+          [System.IO.File]::WriteAllLines((Join-Path (Resolve-Path "release-artifacts") "SHA256SUMS.txt"), $lines)
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: hopvorn-win-x64
+          path: release-artifacts/*
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release-artifacts/*
