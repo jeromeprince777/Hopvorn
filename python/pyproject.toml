@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hopvorn"
-version = "1.0.0"
+version = "1.1.0"
 description = "A lightweight Windows VPN application with free server access, one-click connectivity, and a clean, simple interface. No subscriptions required."
 readme = "README.md"
 requires-python = ">=3.10"
