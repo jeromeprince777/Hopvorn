@@ -29,7 +29,9 @@ async fn get_status(state: State<'_, AppState>) -> Result<ConnectionStatus, Stri
 }
 
 #[tauri::command]
-async fn refresh_public_ip(state: State<'_, AppState>) -> Result<(Option<String>, Option<String>), String> {
+async fn refresh_public_ip(
+    state: State<'_, AppState>,
+) -> Result<(Option<String>, Option<String>), String> {
     Ok(state.controller.refresh_public_ip().await)
 }
 
@@ -54,7 +56,10 @@ async fn probe_latencies(
     state: State<'_, AppState>,
     max_count: Option<usize>,
 ) -> Result<Vec<VpnServer>, String> {
-    Ok(state.controller.probe_latencies(max_count.unwrap_or(32)).await)
+    Ok(state
+        .controller
+        .probe_latencies(max_count.unwrap_or(32))
+        .await)
 }
 
 #[tauri::command]
@@ -111,8 +116,8 @@ async fn import_ovpn_profile(
     username: Option<String>,
     password: Option<String>,
 ) -> Result<CustomProfile, String> {
-    let profile = import_custom_ovpn(&name, &ovpn_content, username, password)
-        .map_err(|e| e.to_string())?;
+    let profile =
+        import_custom_ovpn(&name, &ovpn_content, username, password).map_err(|e| e.to_string())?;
     let _ = state.controller.refresh_servers(false).await;
     Ok(profile)
 }

@@ -159,7 +159,9 @@ impl VpnProvider for VpnGateProvider {
 pub fn parse_vpngate_udp_ports(html: &str) -> HashMap<String, u16> {
     let mut map = HashMap::new();
     for chunk in html.split("do_openvpn.aspx?").skip(1) {
-        let end = chunk.find(['"', '\'', '<', ' ', '>']).unwrap_or(chunk.len());
+        let end = chunk
+            .find(['"', '\'', '<', ' ', '>'])
+            .unwrap_or(chunk.len());
         let qs = chunk[..end].replace("&amp;", "&");
         let mut ip: Option<String> = None;
         let mut udp: Option<u16> = None;
@@ -311,7 +313,8 @@ pub fn parse_vpngate_csv_with_udp(
         // Add fast native UDP endpoint when published alongside TCP in VPN Gate's web directory.
         if !sanitized.proto.eq_ignore_ascii_case("udp") {
             if let Some(&udp_port) = udp_ports.get(&resolved_ip) {
-                let udp_ovpn = rewrite_ovpn_for_udp(&sanitized.sanitized_config, &resolved_ip, udp_port);
+                let udp_ovpn =
+                    rewrite_ovpn_for_udp(&sanitized.sanitized_config, &resolved_ip, udp_port);
                 servers.push(VpnServer {
                     id: format!("vg:{resolved_ip}:{udp_port}:udp"),
                     provider: "vpngate".to_string(),

@@ -89,7 +89,7 @@ pub fn save_recovery_journal(journal: &RecoveryJournal) -> Result<(), StorageErr
 
 #[cfg(windows)]
 pub fn dpapi_protect(plaintext: &[u8]) -> Result<Vec<u8>, StorageError> {
-    use windows::Win32::Foundation::{HLOCAL, LocalFree};
+    use windows::Win32::Foundation::{LocalFree, HLOCAL};
     use windows::Win32::Security::Cryptography::{
         CryptProtectData, CRYPTPROTECT_UI_FORBIDDEN, CRYPT_INTEGER_BLOB,
     };
@@ -120,7 +120,7 @@ pub fn dpapi_protect(plaintext: &[u8]) -> Result<Vec<u8>, StorageError> {
 
 #[cfg(windows)]
 pub fn dpapi_unprotect(ciphertext: &[u8]) -> Result<Vec<u8>, StorageError> {
-    use windows::Win32::Foundation::{HLOCAL, LocalFree};
+    use windows::Win32::Foundation::{LocalFree, HLOCAL};
     use windows::Win32::Security::Cryptography::{
         CryptUnprotectData, CRYPTPROTECT_UI_FORBIDDEN, CRYPT_INTEGER_BLOB,
     };
@@ -172,7 +172,9 @@ pub fn save_profile_credentials(
     Ok(())
 }
 
-pub fn load_profile_credentials(profile_id: &str) -> Result<Option<StoredCredential>, StorageError> {
+pub fn load_profile_credentials(
+    profile_id: &str,
+) -> Result<Option<StoredCredential>, StorageError> {
     let map = load_all_encrypted_credentials();
     let Some(b64) = map.get(profile_id) else {
         return Ok(None);

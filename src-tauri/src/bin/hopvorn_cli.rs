@@ -34,7 +34,10 @@ async fn main() {
                         .unwrap_or_else(|| "n/a".into())
                 );
             }
-            let reachable: Vec<_> = servers.iter().filter(|s| s.tcp_latency_ms.is_some()).collect();
+            let reachable: Vec<_> = servers
+                .iter()
+                .filter(|s| s.tcp_latency_ms.is_some())
+                .collect();
             println!("Reachable endpoints ({}):", reachable.len());
             for s in reachable.iter().take(12) {
                 println!(
@@ -57,7 +60,10 @@ async fn main() {
                     let hold_secs: u64 = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(10);
                     tokio::time::sleep(std::time::Duration::from_secs(hold_secs)).await;
                     let after = ctrl.disconnect().await.expect("disconnect");
-                    println!("Disconnected:\n{}", serde_json::to_string_pretty(&after).unwrap());
+                    println!(
+                        "Disconnected:\n{}",
+                        serde_json::to_string_pretty(&after).unwrap()
+                    );
                 }
                 Err(e) => {
                     eprintln!("Connect failed: {e}");

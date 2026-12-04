@@ -1,8 +1,8 @@
 use crate::models::AdapterDnsSnapshot;
-use std::path::{Path, PathBuf};
-use std::process::Command;
 #[cfg(windows)]
 use std::os::windows::process::CommandExt;
+use std::path::{Path, PathBuf};
+use std::process::Command;
 
 #[cfg(windows)]
 const CREATE_NO_WINDOW_FLAG: u32 = 0x0800_0000;
@@ -59,7 +59,12 @@ pub fn find_openvpn_binary() -> Option<PathBuf> {
         }
     }
     if let Ok(cwd) = std::env::current_dir() {
-        candidates.push(cwd.join("src-tauri").join("resources").join("openvpn").join("openvpn.exe"));
+        candidates.push(
+            cwd.join("src-tauri")
+                .join("resources")
+                .join("openvpn")
+                .join("openvpn.exe"),
+        );
         candidates.push(cwd.join("resources").join("openvpn").join("openvpn.exe"));
         candidates.push(
             cwd.join("third-party")
@@ -77,7 +82,9 @@ pub fn find_openvpn_binary() -> Option<PathBuf> {
         );
     }
     candidates.push(PathBuf::from(r"C:\Program Files\OpenVPN\bin\openvpn.exe"));
-    candidates.push(PathBuf::from(r"C:\Program Files (x86)\OpenVPN\bin\openvpn.exe"));
+    candidates.push(PathBuf::from(
+        r"C:\Program Files (x86)\OpenVPN\bin\openvpn.exe",
+    ));
 
     candidates.into_iter().find(|p| p.is_file())
 }
@@ -157,13 +164,16 @@ pub fn ensure_tap_adapter(openvpn_path: &Path) -> Result<Vec<String>, String> {
         );
     }
 
-    let driver_dir = find_tap_driver_dir().or_else(|| openvpn_path.parent().map(|p| p.to_path_buf()))
+    let driver_dir = find_tap_driver_dir()
+        .or_else(|| openvpn_path.parent().map(|p| p.to_path_buf()))
         .ok_or_else(|| "Bundled TAP-Windows6 driver directory not found".to_string())?;
     let inf_path = driver_dir.join("OemVista.inf");
     let tapinstall = driver_dir.join("tapinstall.exe");
 
     if inf_path.is_file() && tapinstall.is_file() {
-        logs.push("No TAP-Windows6 adapter found; installing WHQL-signed TAP-Windows6 driver...".into());
+        logs.push(
+            "No TAP-Windows6 adapter found; installing WHQL-signed TAP-Windows6 driver...".into(),
+        );
         let mut cmd = Command::new(&tapinstall);
         cmd.args(["install"])
             .arg(&inf_path)
@@ -252,12 +262,7 @@ pub fn parse_netsh_dns_output(text: &str) -> Vec<AdapterDnsSnapshot> {
                     servers.push(ip.to_string());
                 }
             }
-        } else if line
-            .chars()
-            .next()
-            .is_some_and(|c| c.is_ascii_digit())
-            && line.contains('.')
-        {
+        } else if line.chars().next().is_some_and(|c| c.is_ascii_digit()) && line.contains('.') {
             servers.push(line.to_string());
         }
     }
@@ -281,7 +286,14 @@ pub fn restore_dns_snapshots(snapshots: &[AdapterDnsSnapshot]) -> Vec<String> {
         let name_arg = format!("name={}", snap.interface_name);
         if snap.is_dhcp {
             match Command::new("netsh")
-                .args(["interface", "ipv4", "set", "dnsservers", &name_arg, "source=dhcp"])
+                .args([
+                    "interface",
+                    "ipv4",
+                    "set",
+                    "dnsservers",
+                    &name_arg,
+                    "source=dhcp",
+                ])
                 .output()
             {
                 Ok(o) if o.status.success() => {
@@ -332,7 +344,11 @@ pub fn restore_dns_snapshots(snapshots: &[AdapterDnsSnapshot]) -> Vec<String> {
     logs
 }
 
-pub fn apply_kill_switch_rules(vpn_server_ip: &str, vpn_port: u16, proto: &str) -> Result<(), String> {
+pub fn apply_kill_switch_rules(
+    vpn_server_ip: &str,
+    vpn_port: u16,
+    proto: &str,
+) -> Result<(), String> {
     if !is_elevated() {
         return Err("Kill switch firewall rules require Administrator privileges".into());
     }

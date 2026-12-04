@@ -5,8 +5,7 @@ use crate::networking::ovpn_sanitizer::sanitize_ovpn_config;
 use crate::networking::windows_net::{
     apply_kill_switch_rules, ensure_tap_adapter, find_openvpn_binary, find_tap_driver_dir,
     find_wintun_dll, get_openvpn_version, is_elevated, openvpn_supports_wintun,
-    remove_kill_switch_rules, restore_dns_snapshots, snapshot_active_dns,
-    terminate_process_by_pid,
+    remove_kill_switch_rules, restore_dns_snapshots, snapshot_active_dns, terminate_process_by_pid,
 };
 use crate::providers::custom_ovpn::CustomOvpnProvider;
 use crate::providers::vpngate::VpnGateProvider;
@@ -186,11 +185,19 @@ impl ConnectionController {
 
         let (prefer_443, selected_country) = {
             let g = self.inner.lock().await;
-            (g.settings.prefer_tcp_443, g.settings.selected_country.clone())
+            (
+                g.settings.prefer_tcp_443,
+                g.settings.selected_country.clone(),
+            )
         };
         if probe_top {
-            probe_server_batch_for_country(&mut list, Some(selected_country.as_str()), 56, prefer_443)
-                .await;
+            probe_server_batch_for_country(
+                &mut list,
+                Some(selected_country.as_str()),
+                56,
+                prefer_443,
+            )
+            .await;
         }
 
         let mut g = self.inner.lock().await;
@@ -210,12 +217,19 @@ impl ConnectionController {
         if servers.is_empty() {
             return servers;
         }
-        self.append_log(format!("Probing UDP/TCP reachability for up to {max_count} servers..."))
-            .await;
+        self.append_log(format!(
+            "Probing UDP/TCP reachability for up to {max_count} servers..."
+        ))
+        .await;
         probe_server_batch(&mut servers, max_count, prefer_443).await;
-        let reachable = servers.iter().filter(|s| s.tcp_latency_ms.is_some()).count();
-        self.append_log(format!("Reachability probe complete: {reachable} reachable endpoints."))
-            .await;
+        let reachable = servers
+            .iter()
+            .filter(|s| s.tcp_latency_ms.is_some())
+            .count();
+        self.append_log(format!(
+            "Reachability probe complete: {reachable} reachable endpoints."
+        ))
+        .await;
         let mut g = self.inner.lock().await;
         g.servers = servers.clone();
         servers
@@ -298,7 +312,10 @@ impl ConnectionController {
         }
     }
 
-    pub async fn connect_auto(&self, country_code: Option<String>) -> Result<ConnectionStatus, String> {
+    pub async fn connect_auto(
+        &self,
+        country_code: Option<String>,
+    ) -> Result<ConnectionStatus, String> {
         {
             let mut g = self.inner.lock().await;
             g.user_requested_disconnect = false;
@@ -321,8 +338,10 @@ impl ConnectionController {
                     .filter(|s| s.country_code.eq_ignore_ascii_case(cc))
                     .collect();
                 let has_reachable = in_cc.iter().any(|s| s.tcp_latency_ms.is_some());
-                let has_unprobed_udp =
-                    !prefer_443 && in_cc.iter().any(|s| s.proto.eq_ignore_ascii_case("udp") && !s.probe_attempted);
+                let has_unprobed_udp = !prefer_443
+                    && in_cc
+                        .iter()
+                        .any(|s| s.proto.eq_ignore_ascii_case("udp") && !s.probe_attempted);
                 !has_reachable || has_unprobed_udp
             }
             None => servers.iter().all(|s| s.tcp_latency_ms.is_none()),
@@ -387,7 +406,11 @@ impl ConnectionController {
             }
         }
 
-        let final_err = if max_tries > 1 && !last_err.contains("Administrator privileges") && !last_err.contains("OpenVPN binary") && !last_err.contains("cancelled") {
+        let final_err = if max_tries > 1
+            && !last_err.contains("Administrator privileges")
+            && !last_err.contains("OpenVPN binary")
+            && !last_err.contains("cancelled")
+        {
             format!("Tried {max_tries} relays — {last_err}")
         } else {
             last_err
@@ -472,7 +495,8 @@ impl ConnectionController {
                     }
                 }
                 Err(err) => {
-                    self.append_log(format!("TAP-Windows6 setup error: {err}")).await;
+                    self.append_log(format!("TAP-Windows6 setup error: {err}"))
+                        .await;
                     let mut g = self.inner.lock().await;
                     g.state = ConnectionState::Error;
                     g.active_server = None;
@@ -519,7 +543,8 @@ impl ConnectionController {
 
         if settings.kill_switch {
             if let Err(e) = apply_kill_switch_rules(&server.ip, server.port, &server.proto) {
-                self.append_log(format!("Kill switch setup failed: {e}")).await;
+                self.append_log(format!("Kill switch setup failed: {e}"))
+                    .await;
                 let _ = save_recovery_journal(&RecoveryJournal::default());
                 let mut g = self.inner.lock().await;
                 g.state = ConnectionState::Error;
@@ -533,7 +558,9 @@ impl ConnectionController {
         let mgmt_port = find_ephemeral_port().unwrap_or(27550);
         let mut cmd = Command::new(&openvpn_path);
         cmd.arg("--config").arg(&ovpn_path);
-        cmd.arg("--management").arg("127.0.0.1").arg(mgmt_port.to_string());
+        cmd.arg("--management")
+            .arg("127.0.0.1")
+            .arg(mgmt_port.to_string());
         cmd.arg("--management-hold");
         cmd.arg("--verb").arg("3");
 
@@ -623,7 +650,8 @@ impl ConnectionController {
                     g.reconnect_attempts = 0;
                     g.last_error = None;
                 }
-                self.append_log("Tunnel CONNECTED. Verifying public IP...").await;
+                self.append_log("Tunnel CONNECTED. Verifying public IP...")
+                    .await;
                 let _ = self.refresh_public_ip().await;
                 self.spawn_watchdog(pid);
                 Ok(self.get_status().await)
@@ -632,7 +660,8 @@ impl ConnectionController {
                 // Allow piped OpenVPN stdout/stderr readers a moment to flush diagnostics.
                 tokio::time::sleep(Duration::from_millis(150)).await;
                 let enriched_err = self.enrich_error_with_logs(err).await;
-                self.append_log(format!("Connection failed: {enriched_err}")).await;
+                self.append_log(format!("Connection failed: {enriched_err}"))
+                    .await;
                 let _ = self.cleanup_failed_attempt().await;
                 let mut g = self.inner.lock().await;
                 if g.user_requested_disconnect {
@@ -662,7 +691,11 @@ impl ConnectionController {
         match detail {
             Some(line) if !base_err.contains("FATAL") && !base_err.contains("authentication") => {
                 let trimmed = line.split("] ").skip(2).collect::<Vec<_>>().join("] ");
-                let snippet = if trimmed.is_empty() { line.as_str() } else { trimmed.as_str() };
+                let snippet = if trimmed.is_empty() {
+                    line.as_str()
+                } else {
+                    trimmed.as_str()
+                };
                 format!("{base_err} ({snippet})")
             }
             _ => base_err,
@@ -715,7 +748,8 @@ impl ConnectionController {
                     if user_stop {
                         break;
                     }
-                    ctrl.append_log("OpenVPN process exited unexpectedly.").await;
+                    ctrl.append_log("OpenVPN process exited unexpectedly.")
+                        .await;
                     let _ = ctrl.cleanup_tunnel_only().await;
 
                     if should_reconnect && attempts < 3 {
