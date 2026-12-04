@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability
+    url: https://github.com/jeromeprince777/Hopvorn/security/advisories/new
+    about: Please report security vulnerabilities privately rather than opening a public issue.
+  - name: Support & Troubleshooting
+    url: https://github.com/jeromeprince777/Hopvorn/blob/main/SUPPORT.md
+    about: Check troubleshooting steps for Windows adapter setup and firewall fallback.

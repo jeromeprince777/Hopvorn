@@ -1,0 +1,19 @@
+name: Feature Request
+description: Suggest an improvement or new capability for Hopvorn
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Feature Summary
+      description: Describe the capability or improvement you would like to see.
+    validations:
+      required: true
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Use Case
+      description: Explain how this helps Windows or CLI users.
+    validations:
+      required: true
