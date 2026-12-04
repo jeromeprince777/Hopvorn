@@ -81,7 +81,13 @@ pub fn sanitize_ovpn_config(raw: &str) -> Result<SanitizedOvpn, OvpnParseError> 
             let tag = line.trim_matches(|c| c == '<' || c == '>').to_lowercase();
             if matches!(
                 tag.as_str(),
-                "ca" | "cert" | "key" | "tls-auth" | "tls-crypt" | "tls-crypt-v2" | "extra-certs" | "crl-verify"
+                "ca" | "cert"
+                    | "key"
+                    | "tls-auth"
+                    | "tls-crypt"
+                    | "tls-crypt-v2"
+                    | "extra-certs"
+                    | "crl-verify"
             ) {
                 in_inline_block = Some(tag);
                 out_lines.push(line.to_string());
@@ -111,7 +117,8 @@ pub fn sanitize_ovpn_config(raw: &str) -> Result<SanitizedOvpn, OvpnParseError> 
 
         if directive == "client" {
             has_client = true;
-        } else if directive == "dev" && parts.get(1).is_some_and(|v| v.eq_ignore_ascii_case("tun")) {
+        } else if directive == "dev" && parts.get(1).is_some_and(|v| v.eq_ignore_ascii_case("tun"))
+        {
             has_dev_tun = true;
         } else if matches!(directive.as_str(), "ifconfig-ipv6" | "route-ipv6") {
             has_ipv6_config = true;
@@ -119,12 +126,10 @@ pub fn sanitize_ovpn_config(raw: &str) -> Result<SanitizedOvpn, OvpnParseError> 
             if let Some(p) = parts.get(1) {
                 proto = p.to_ascii_lowercase();
             }
-        } else if directive == "remote" {
-            if parts.len() >= 3 && remote_host.is_none() {
-                if let Ok(port) = parts[2].parse::<u16>() {
-                    remote_host = Some(parts[1].to_string());
-                    remote_port = Some(port);
-                }
+        } else if directive == "remote" && parts.len() >= 3 && remote_host.is_none() {
+            if let Ok(port) = parts[2].parse::<u16>() {
+                remote_host = Some(parts[1].to_string());
+                remote_port = Some(port);
             }
         }
 
@@ -145,7 +150,10 @@ pub fn sanitize_ovpn_config(raw: &str) -> Result<SanitizedOvpn, OvpnParseError> 
 
     // Ensure safe defaults & throughput tuning for OpenVPN 2.6 + VPN Gate relays
     let defaults = [
-        ("data-ciphers", "data-ciphers AES-128-GCM:AES-256-GCM:CHACHA20-POLY1305:AES-128-CBC"),
+        (
+            "data-ciphers",
+            "data-ciphers AES-128-GCM:AES-256-GCM:CHACHA20-POLY1305:AES-128-CBC",
+        ),
         ("data-ciphers-fallback", "data-ciphers-fallback AES-128-CBC"),
         ("sndbuf", "sndbuf 524288"),
         ("rcvbuf", "rcvbuf 524288"),
@@ -224,7 +232,9 @@ TEST
         let ipv4_cfg = "client\ndev tun\nproto tcp\nremote 1.2.3.4 443\ndata-ciphers AES-128-CBC\n";
         let res = sanitize_ovpn_config(ipv4_cfg).unwrap();
         assert!(!res.has_ipv6_config);
-        assert!(res.sanitized_config.contains("data-ciphers-fallback AES-128-CBC"));
+        assert!(res
+            .sanitized_config
+            .contains("data-ciphers-fallback AES-128-CBC"));
         assert!(res.sanitized_config.contains("sndbuf 524288"));
         assert!(res.sanitized_config.contains("rcvbuf 524288"));
         assert!(res.sanitized_config.contains("mssfix 1400"));

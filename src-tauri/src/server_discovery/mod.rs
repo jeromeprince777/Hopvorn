@@ -59,11 +59,7 @@ pub async fn probe_udp_latency(host: &str, port: u16, timeout_ms: u64) -> Option
         .flatten()
 }
 
-pub async fn probe_server_batch(
-    servers: &mut [VpnServer],
-    max_probe: usize,
-    prefer_tcp_443: bool,
-) {
+pub async fn probe_server_batch(servers: &mut [VpnServer], max_probe: usize, prefer_tcp_443: bool) {
     probe_server_batch_for_country(servers, None, max_probe, prefer_tcp_443).await;
 }
 
@@ -77,8 +73,7 @@ pub async fn probe_server_batch_for_country(
     max_probe: usize,
     prefer_tcp_443: bool,
 ) {
-    let target_country = country_code
-        .filter(|c| !c.is_empty() && !c.eq_ignore_ascii_case("AUTO"));
+    let target_country = country_code.filter(|c| !c.is_empty() && !c.eq_ignore_ascii_case("AUTO"));
 
     // Prioritize selected country, protocol mode (UDP unless firewall TCP-443 bypass is enabled),
     // and highest per-user bandwidth so fast uncongested relays are always probed first.
@@ -86,21 +81,41 @@ pub async fn probe_server_batch_for_country(
     indices.sort_by(|&a, &b| {
         let sa = &servers[a];
         let sb = &servers[b];
-        let ca = target_country.map_or(0_u8, |cc| if sa.country_code.eq_ignore_ascii_case(cc) { 0 } else { 1 });
-        let cb = target_country.map_or(0_u8, |cc| if sb.country_code.eq_ignore_ascii_case(cc) { 0 } else { 1 });
+        let ca = target_country.map_or(0_u8, |cc| {
+            if sa.country_code.eq_ignore_ascii_case(cc) {
+                0
+            } else {
+                1
+            }
+        });
+        let cb = target_country.map_or(0_u8, |cc| {
+            if sb.country_code.eq_ignore_ascii_case(cc) {
+                0
+            } else {
+                1
+            }
+        });
         let pa = if prefer_tcp_443 {
-            if sa.proto.starts_with("tcp") && sa.port == 443 { 0 }
-            else if sa.proto.starts_with("tcp") { 1 }
-            else { 2 }
+            if sa.proto.starts_with("tcp") && sa.port == 443 {
+                0
+            } else if sa.proto.starts_with("tcp") {
+                1
+            } else {
+                2
+            }
         } else if sa.proto.eq_ignore_ascii_case("udp") {
             0
         } else {
             1
         };
         let pb = if prefer_tcp_443 {
-            if sb.proto.starts_with("tcp") && sb.port == 443 { 0 }
-            else if sb.proto.starts_with("tcp") { 1 }
-            else { 2 }
+            if sb.proto.starts_with("tcp") && sb.port == 443 {
+                0
+            } else if sb.proto.starts_with("tcp") {
+                1
+            } else {
+                2
+            }
         } else if sb.proto.eq_ignore_ascii_case("udp") {
             0
         } else {
@@ -165,7 +180,11 @@ pub fn summarize_countries(servers: &[VpnServer]) -> Vec<CountrySummary> {
 
 fn effective_throughput_score(s: &VpnServer) -> u64 {
     let per_user_kbps = (per_user_bps(s) / 1_000).max(50);
-    let proto_boost = if s.proto.eq_ignore_ascii_case("udp") { 3 } else { 1 };
+    let proto_boost = if s.proto.eq_ignore_ascii_case("udp") {
+        3
+    } else {
+        1
+    };
     let lat = s.tcp_latency_ms.or(s.ping_ms).unwrap_or(250).max(20) as u64;
     (per_user_kbps * proto_boost * 200) / (lat + 80)
 }
@@ -175,8 +194,7 @@ pub fn rank_candidate_servers(
     country_code: Option<&str>,
     prefer_tcp_443: bool,
 ) -> Vec<VpnServer> {
-    let target_country =
-        country_code.filter(|c| !c.is_empty() && !c.eq_ignore_ascii_case("AUTO"));
+    let target_country = country_code.filter(|c| !c.is_empty() && !c.eq_ignore_ascii_case("AUTO"));
 
     let mut filtered: Vec<VpnServer> = servers
         .iter()
@@ -240,7 +258,14 @@ pub fn select_best_server(
 mod tests {
     use super::*;
 
-    fn mock_server(id: &str, cc: &str, port: u16, proto: &str, lat: Option<u32>, score: u64) -> VpnServer {
+    fn mock_server(
+        id: &str,
+        cc: &str,
+        port: u16,
+        proto: &str,
+        lat: Option<u32>,
+        score: u64,
+    ) -> VpnServer {
         VpnServer {
             id: id.to_string(),
             provider: "vpngate".to_string(),

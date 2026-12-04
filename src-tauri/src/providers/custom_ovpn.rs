@@ -62,10 +62,8 @@ pub fn import_custom_ovpn(
 ) -> Result<CustomProfile, OvpnParseError> {
     let sanitized = sanitize_ovpn_config(raw_ovpn)?;
     let id = format!("custom:{}", Uuid::new_v4());
-    let has_credentials = username
-        .as_ref()
-        .is_some_and(|u| !u.trim().is_empty())
-        && password.is_some();
+    let has_credentials =
+        username.as_ref().is_some_and(|u| !u.trim().is_empty()) && password.is_some();
 
     if has_credentials {
         let creds = StoredCredential {
