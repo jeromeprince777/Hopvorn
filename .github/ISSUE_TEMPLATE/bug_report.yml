@@ -1,0 +1,39 @@
+name: Bug Report
+description: Report a bug in Hopvorn Desktop, CLI, or Python companion CLI
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for reporting an issue with Hopvorn.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Desktop App (Windows x64)
+        - Windows CLI (hopvorn-cli)
+        - Python Companion CLI (hopvorn)
+        - Installer / Release
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Hopvorn Version
+      placeholder: e.g. 1.0.0
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics / Logs
+      description: Paste output from Diagnostics tab or `hopvorn-cli diagnostics` (redact any personal IP if desired).
+      render: text
