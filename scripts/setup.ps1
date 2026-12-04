@@ -1,6 +1,7 @@
 # Hopvorn Setup Script (Reproducible Toolchain & OpenVPN Binary Verification)
 param(
-    [string]$ProjectRoot = (Split-Path -Parent $PSScriptRoot)
+    [string]$ProjectRoot = (Split-Path -Parent $PSScriptRoot),
+    [switch]$SkipMinGW
 )
 $ErrorActionPreference = "Stop"
 
@@ -8,22 +9,24 @@ $tp = Join-Path $ProjectRoot "third-party"
 $dl = Join-Path $tp "downloads"
 New-Item -ItemType Directory -Force -Path $dl | Out-Null
 
-# 1. Verify or install Rust GNU target
-rustup target add x86_64-pc-windows-gnu
+if (-not $SkipMinGW) {
+    # 1. Verify or install Rust GNU target
+    rustup target add x86_64-pc-windows-gnu
 
-# 2. Verify WinLibs MinGW-w64 UCRT 16.2.0
-$mingwDir = Join-Path $tp "mingw"
-if (-not (Test-Path (Join-Path $mingwDir "mingw64\bin\gcc.exe"))) {
-    $wlUrl = "https://github.com/brechtsanders/winlibs_mingw/releases/download/16.2.0posix-23.1.3-14.0.0-ucrt-r3/winlibs-x86_64-posix-seh-gcc-16.2.0-mingw-w64ucrt-14.0.0-r3.7z"
-    $wlFile = Join-Path $dl "winlibs.7z"
-    if (-not (Test-Path $wlFile)) {
-        & curl.exe -L --fail -o $wlFile $wlUrl
+    # 2. Verify WinLibs MinGW-w64 UCRT 16.2.0
+    $mingwDir = Join-Path $tp "mingw"
+    if (-not (Test-Path (Join-Path $mingwDir "mingw64\bin\gcc.exe"))) {
+        $wlUrl = "https://github.com/brechtsanders/winlibs_mingw/releases/download/16.2.0posix-23.1.3-14.0.0-ucrt-r3/winlibs-x86_64-posix-seh-gcc-16.2.0-mingw-w64ucrt-14.0.0-r3.7z"
+        $wlFile = Join-Path $dl "winlibs.7z"
+        if (-not (Test-Path $wlFile)) {
+            & curl.exe -L --fail -o $wlFile $wlUrl
+        }
+        $actual = (Get-FileHash $wlFile -Algorithm SHA256).Hash.ToUpper()
+        if ($actual -ne "DB014A73B71907C6C778FD1C938056CDDCAE9023F89F8DFFF7783D9E45BAF975") {
+            throw "WinLibs SHA-256 mismatch: $actual"
+        }
+        & "C:\Program Files\7-Zip\7z.exe" x -y -o"$mingwDir" $wlFile | Out-Null
     }
-    $actual = (Get-FileHash $wlFile -Algorithm SHA256).Hash.ToUpper()
-    if ($actual -ne "DB014A73B71907C6C778FD1C938056CDDCAE9023F89F8DFFF7783D9E45BAF975") {
-        throw "WinLibs SHA-256 mismatch: $actual"
-    }
-    & "C:\Program Files\7-Zip\7z.exe" x -y -o"$mingwDir" $wlFile | Out-Null
 }
 
 # 3. Verify & unpack signed OpenVPN 2.6.23 MSI + WinTun 0.14.1 (OpenVPN 2.6 retains native WinTun support)
