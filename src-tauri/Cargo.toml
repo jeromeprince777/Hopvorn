@@ -1,6 +1,6 @@
 [package]
 name = "hopvorn"
-version = "1.0.0"
+version = "1.1.0"
 description = "Clean-room full-device OpenVPN desktop client for Windows"
 authors = ["Hopvorn Contributors"]
 edition = "2021"
