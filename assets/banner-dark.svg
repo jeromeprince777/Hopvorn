@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-label="Hopvorn Windows VPN banner">
+  <defs>
+    <linearGradient id="bgDark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090d16"/>
+      <stop offset="55%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#0b1f2a"/>
+    </linearGradient>
+    <linearGradient id="accentDark" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <style>
+      .pulse { animation: pulseAnim 3.2s ease-in-out infinite; transform-origin: 150px 150px; }
+      .flow { stroke-dasharray: 8 8; animation: flowAnim 2.4s linear infinite; }
+      @keyframes pulseAnim { 0%, 100% { opacity: 0.45; transform: scale(1); } 50% { opacity: 0.9; transform: scale(1.04); } }
+      @keyframes flowAnim { from { stroke-dashoffset: 32; } to { stroke-dashoffset: 0; } }
+    </style>
+  </defs>
+  <rect width="1200" height="300" rx="18" fill="url(#bgDark)"/>
+  <g opacity="0.16" stroke="#38bdf8" stroke-width="1">
+    <line x1="0" y1="75" x2="1200" y2="75"/>
+    <line x1="0" y1="150" x2="1200" y2="150"/>
+    <line x1="0" y1="225" x2="1200" y2="225"/>
+    <line x1="300" y1="0" x2="300" y2="300"/>
+    <line x1="600" y1="0" x2="600" y2="300"/>
+    <line x1="900" y1="0" x2="900" y2="300"/>
+  </g>
+  <circle class="pulse" cx="150" cy="150" r="82" fill="none" stroke="url(#accentDark)" stroke-width="2"/>
+  <path d="M150 78L206 101V145C206 181 182 210 150 220C118 210 94 181 94 145V101L150 78Z" fill="#0f172a" stroke="url(#accentDark)" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M126 122V178M174 122V178M126 150H174" stroke="#f8fafc" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="150" cy="150" r="5.5" fill="#10b981"/>
+
+  <text x="270" y="132" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="60" font-weight="700" fill="#f8fafc" letter-spacing="-1">Hopvorn</text>
+  <text x="272" y="176" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="21" fill="#cbd5e1">A lightweight Windows VPN application with free server access,</text>
+  <text x="272" y="206" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="21" fill="#cbd5e1">one-click connectivity, and a clean, simple interface. No subscriptions required.</text>
+
+  <line class="flow" x1="272" y1="238" x2="540" y2="238" stroke="url(#accentDark)" stroke-width="3" stroke-linecap="round"/>
+  <rect x="272" y="60" width="136" height="28" rx="14" fill="#10b981" fill-opacity="0.16" stroke="#10b981" stroke-opacity="0.5"/>
+  <text x="340" y="79" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#34d399">WINDOWS x64</text>
+  <rect x="420" y="60" width="150" height="28" rx="14" fill="#38bdf8" fill-opacity="0.14" stroke="#38bdf8" stroke-opacity="0.45"/>
+  <text x="495" y="79" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#7dd3fc">OPENVPN + TAP6</text>
+</svg>
