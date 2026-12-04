@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-label="Hopvorn system architecture">
+  <rect width="960" height="360" rx="14" fill="#0f172a"/>
+  <g font-family="Segoe UI, Inter, Arial, sans-serif" text-anchor="middle">
+    <rect x="40" y="40" width="220" height="100" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+    <text x="150" y="78" font-size="16" font-weight="700" fill="#f8fafc">React + Tauri v2 UI</text>
+    <text x="150" y="102" font-size="12" fill="#94a3b8">Connect, Servers, Diagnostics, Tray</text>
+
+    <rect x="370" y="40" width="220" height="100" rx="10" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+    <text x="480" y="78" font-size="16" font-weight="700" fill="#f8fafc">Rust Core &amp; CLI</text>
+    <text x="480" y="102" font-size="12" fill="#94a3b8">Relay Discovery, Probing, Failover</text>
+
+    <rect x="700" y="40" width="220" height="100" rx="10" fill="#1e293b" stroke="#a78bfa" stroke-width="2"/>
+    <text x="810" y="78" font-size="16" font-weight="700" fill="#f8fafc">OpenVPN 2.6 + TAP6</text>
+    <text x="810" y="102" font-size="12" fill="#94a3b8">Layer-3 Tunnel &amp; Management Socket</text>
+
+    <rect x="160" y="210" width="260" height="100" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+    <text x="290" y="248" font-size="16" font-weight="700" fill="#f8fafc">OVPN Sanitizer &amp; DPAPI Vault</text>
+    <text x="290" y="272" font-size="12" fill="#94a3b8">Directive Filtering &amp; Credential Protection</text>
+
+    <rect x="540" y="210" width="260" height="100" rx="10" fill="#1e293b" stroke="#f43f5e" stroke-width="2"/>
+    <text x="670" y="248" font-size="16" font-weight="700" fill="#f8fafc">Windows Net &amp; Leak Guard</text>
+    <text x="670" y="272" font-size="12" fill="#94a3b8">WFP DNS Block, IPv6 Guard, Kill Switch</text>
+  </g>
+  <g stroke="#64748b" stroke-width="2.5" fill="none">
+    <line x1="260" y1="90" x2="370" y2="90"/>
+    <line x1="590" y1="90" x2="700" y2="90"/>
+    <line x1="440" y1="140" x2="320" y2="210"/>
+    <line x1="520" y1="140" x2="640" y2="210"/>
+  </g>
+</svg>
