@@ -1,0 +1,47 @@
+# Build & dependency artifacts
+node_modules/
+dist/
+target/
+src-tauri/target/
+*.pdb
+*.ilk
+
+# Generated binaries & installers (distributed via GitHub Releases)
+releases/
+*.exe
+*.msi
+*.msix
+
+# Third-party downloaded/extracted toolchains & drivers (fetched by scripts/setup.ps1)
+third-party/
+src-tauri/resources/openvpn/*
+!src-tauri/resources/openvpn/.gitkeep
+
+# Local analysis, evidence, and internal working notes
+analysis/
+AGENTS.md
+PROGRESS.md
+IMPLEMENTATION_REPORT.md
+TEST_REPORT.md
+
+# Python packaging & caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+build/
+python/dist/
+python/build/
+
+# Logs, local env, secrets, and user profiles
+*.log
+.env
+.env.*
+*.pem
+*.key
+*.ovpn
+.DS_Store
+Thumbs.db
