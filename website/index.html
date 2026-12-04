@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hopvorn — Lightweight Windows VPN Client</title>
+  <meta name="description" content="A lightweight Windows VPN application with free server access, one-click connectivity, and a clean, simple interface. No subscriptions required.">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-row">
+      <a class="brand" href="#top">
+        <img src="assets/logo.svg" alt="" width="32" height="32">
+        <span>Hopvorn</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#features">Features</a>
+        <a href="#cli">CLI</a>
+        <a href="#architecture">Architecture</a>
+        <a href="https://github.com/jeromeprince777/Hopvorn">GitHub</a>
+        <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle light or dark theme">Light Mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="pill">Windows x64 · OpenVPN 2.6 + TAP-Windows6</div>
+          <h1>Simple, fast VPN access for Windows.</h1>
+          <p class="lead">
+            A lightweight Windows VPN application with free server access, one-click connectivity, and a clean, simple interface. No subscriptions required.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://github.com/jeromeprince777/Hopvorn/releases/latest">Download for Windows</a>
+            <a class="btn btn-secondary" href="https://github.com/jeromeprince777/Hopvorn">View Source</a>
+          </div>
+          <p class="note">Open-source (GPL-2.0) · SHA-256 checksums &amp; CycloneDX SBOM included on releases.</p>
+        </div>
+        <div class="hero-media">
+          <img src="assets/hopvorn-main.png" alt="Hopvorn Windows desktop interface" width="994" height="718">
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="container">
+        <h2>Designed for reliable everyday connections</h2>
+        <div class="card-grid">
+          <article class="card">
+            <h3>Free Public Relay Discovery</h3>
+            <p>Discovers live public OpenVPN relays with automatic mirror fallback, throughput-first ranking, and 5-relay failover.</p>
+          </article>
+          <article class="card">
+            <h3>Live UDP &amp; TCP Probing</h3>
+            <p>Concurrently probes handshake reachability and prioritizes low-congestion UDP relays, with optional Port 443 TCP firewall bypass.</p>
+          </article>
+          <article class="card">
+            <h3>DNS &amp; IPv6 Leak Protection</h3>
+            <p>Applies OpenVPN WFP DNS blocking, disables IPv6 leaks on IPv4-only tunnels, and restores DNS settings cleanly on exit.</p>
+          </article>
+          <article class="card">
+            <h3>Custom .ovpn &amp; DPAPI Vault</h3>
+            <p>Sanitizes imported profiles by stripping unsafe script directives and stores credentials encrypted with Windows DPAPI.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="cli" class="section section-alt">
+      <div class="container">
+        <h2>Desktop, Windows CLI, and Python Companion</h2>
+        <div class="code-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span>Windows CLI (hopvorn-cli)</span>
+              <button class="copy-btn" type="button" data-copy="hopvorn-cli-win-x64.exe connect AUTO 15">Copy</button>
+            </div>
+            <pre><code>.\hopvorn-cli-win-x64.exe diagnostics
+.\hopvorn-cli-win-x64.exe list-servers
+.\hopvorn-cli-win-x64.exe connect AUTO 15</code></pre>
+          </div>
+          <div class="code-card">
+            <div class="code-head">
+              <span>Python Companion CLI</span>
+              <button class="copy-btn" type="button" data-copy="pip install hopvorn && hopvorn list --country JP">Copy</button>
+            </div>
+            <pre><code>pip install hopvorn
+hopvorn list --country JP --limit 10
+hopvorn probe --country US --limit 10
+hopvorn export --country AUTO --out hopvorn.ovpn</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture" class="section">
+      <div class="container arch-wrap">
+        <h2>Clean, Auditable Architecture</h2>
+        <p class="section-sub">Built with Rust, Tauri v2, React, and signed OpenVPN 2.6.23 + WHQL TAP-Windows6 components.</p>
+        <img class="arch-img" src="assets/architecture.svg" alt="Hopvorn architecture diagram" width="960" height="360">
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <span>Hopvorn · GPL-2.0 License</span>
+      <div class="footer-links">
+        <a href="https://github.com/jeromeprince777/Hopvorn/blob/main/SECURITY.md">Security</a>
+        <a href="https://github.com/jeromeprince777/Hopvorn/blob/main/THIRD_PARTY_LICENSES.md">Third-Party Licenses</a>
+        <a href="https://github.com/jeromeprince777/Hopvorn/releases">Releases</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
