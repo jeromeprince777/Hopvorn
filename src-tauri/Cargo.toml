@@ -48,4 +48,4 @@ windows = { version = "0.58", features = [
   "Win32_NetworkManagement_IpHelper",
   "Win32_Networking_WinSock"
 ] }
-winreg = "0.52"
+winreg = "0.56"
